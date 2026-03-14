@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Women Safety System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Poppins", sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(135deg,#ff416c,#ff4b2b);
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:420px;
+background:rgba(255,255,255,0.95);
+border-radius:20px;
+padding:35px;
+text-align:center;
+box-shadow:0 20px 50px rgba(0,0,0,0.25);
+}
+
+h1{
+font-weight:600;
+color:#ff416c;
+margin-bottom:8px;
+}
+
+.subtitle{
+color:#666;
+font-size:14px;
+margin-bottom:25px;
+}
+
+.status-box{
+background:#f6f6f6;
+padding:12px;
+border-radius:10px;
+margin-bottom:15px;
+font-size:14px;
+}
+
+#status{
+font-weight:500;
+color:#333;
+}
+
+#countdown{
+font-size:26px;
+font-weight:600;
+color:#ff416c;
+margin-top:10px;
+}
+
+.buttons{
+display:flex;
+flex-direction:column;
+gap:12px;
+margin-top:20px;
+}
+
+button{
+padding:14px;
+font-size:15px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+transition:0.25s;
+font-weight:500;
+}
+
+.start{
+background:#28a745;
+color:white;
+}
+
+.start:hover{
+transform:scale(1.03);
+background:#21913a;
+}
+
+.stop{
+background:#dc3545;
+color:white;
+}
+
+.stop:hover{
+transform:scale(1.03);
+background:#b52a37;
+}
+
+.footer{
+margin-top:20px;
+font-size:12px;
+color:#888;
+}
+
+.logo{
+font-size:35px;
+margin-bottom:10px;
+}
+
+@media(max-width:500px){
+
+.container{
+padding:28px;
+}
+
+h1{
+font-size:22px;
+}
+
+button{
+font-size:14px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">🚨</div>
+
+<h1>Women Safety</h1>
+
+<p class="subtitle">Voice Trigger: <b>"Help me police"</b></p>
+
+<div class="status-box">
+Status: <span id="status">Idle</span>
+<div id="countdown"></div>
+</div>
+
+<div class="buttons">
+<button class="start" onclick="startListening()">Start Protection</button>
+<button class="stop" onclick="stopListening()">Stop Protection</button>
+</div>
+
+<div class="footer">
+AI Based Emergency Alert System
+</div>
+
+</div>
+
+<script>
+
+let recognition;
+let timer;
+
+function startListening(){
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+recognition = new SpeechRecognition();
+
+recognition.continuous = true;
+recognition.lang = "en-IN";
+
+recognition.onresult = function(event){
+
+let transcript = event.results[event.results.length-1][0].transcript.toLowerCase();
+
+console.log(transcript);
+
+if(transcript.includes("help me police")){
+triggerSOS();
+}
+
+};
+
+recognition.start();
+
+document.getElementById("status").innerText="Listening for emergency phrase...";
+}
+
+function stopListening(){
+
+if(recognition){
+recognition.stop();
+}
+
+document.getElementById("status").innerText="Protection Stopped";
+
+}
+
+function triggerSOS(){
+
+document.getElementById("status").innerText="Emergency phrase detected!";
+
+let seconds = 30;
+
+timer = setInterval(function(){
+
+document.getElementById("countdown").innerText="Sending alert in "+seconds+"s";
+
+seconds--;
+
+if(seconds < 0){
+
+clearInterval(timer);
+
+sendLocation();
+
+}
+
+},1000);
+
+}
+
+function sendLocation(){
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+let lat = position.coords.latitude;
+let lon = position.coords.longitude;
+
+let mapLink="https://maps.google.com/?q="+lat+","+lon;
+
+let message="HELP! I am in danger. My location: "+mapLink;
+
+let whatsappURL="https://wa.me/?text="+encodeURIComponent(message);
+
+window.open(whatsappURL,"_blank");
+
+document.getElementById("status").innerText="Emergency message ready";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
